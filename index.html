@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baromètre IA maîtrisée 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="entete">
+    <div class="contenu entete-contenu">
+      <a class="marque" href="#accueil">Baromètre IA maîtrisée 2027</a>
+      <nav class="menu" aria-label="Navigation principale">
+        <a href="#diagnostic" data-nouveau-diagnostic>Diagnostic</a>
+        <a href="#barometre">Baromètre</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Accueil -->
+    <section id="vue-accueil" class="vue contenu">
+      <p class="surtitre">Take Control · Future of AI 2027</p>
+      <h1 class="titre-accueil">Votre IA est-elle <span class="accent">maîtrisée</span> ?</h1>
+      <p class="chapo">Deux questions comptent pour un dirigeant : sommes-nous prêts pour l'IA, et gardons-nous la main sur nos technologies ?
+        Ce baromètre positionne chaque organisation sur un quadrant <strong>Readiness IA × Résilience numérique</strong>.</p>
+
+      <div class="entrees">
+        <a class="carte entree" href="#diagnostic" data-nouveau-diagnostic>
+          <span class="entree-titre">Faire le diagnostic</span>
+          <span class="entree-texte">16 questions, environ 5 minutes. Découvrez votre profil, votre position sur le quadrant et votre goulot d'étranglement.</span>
+          <span class="bouton bouton-principal">Commencer</span>
+        </a>
+        <a class="carte entree" href="#barometre">
+          <span class="entree-titre">Voir le baromètre</span>
+          <span class="entree-texte">Les résultats de 300 répondants fictifs dans 7 secteurs : profils, répartition par secteur et impact par métier.</span>
+          <span class="bouton bouton-secondaire">Explorer</span>
+        </a>
+      </div>
+
+      <div class="profils-accueil">
+        <div class="profil-mini"><span class="pastille" style="background:#5AB891"></span><strong>Maîtres</strong> · Prêts et résilients</div>
+        <div class="profil-mini"><span class="pastille" style="background:#4A8CCA"></span><strong>Prudents</strong> · Résilients, pas prêts</div>
+        <div class="profil-mini"><span class="pastille" style="background:#FCC354"></span><strong>Accélérateurs exposés</strong> · Prêts, mais dépendants</div>
+        <div class="profil-mini"><span class="pastille" style="background:#63238C"></span><strong>Exposés</strong> · Ni prêts, ni résilients</div>
+      </div>
+      <p class="note">Application de démonstration : aucune réponse n'est enregistrée, et les résultats du baromètre sont fictifs.</p>
+    </section>
+
+    <!-- Diagnostic -->
+    <section id="vue-diagnostic" class="vue contenu contenu-etroit" hidden>
+      <div id="diagnostic"></div>
+    </section>
+
+    <!-- Baromètre -->
+    <section id="vue-barometre" class="vue" hidden>
+      <div class="bandeau-fictif" role="note">Données fictives à des fins de démonstration</div>
+      <div id="dashboard" class="contenu"></div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="contenu">Devoteam | Building Agents of Change</div>
+  </footer>
+
+  <script src="js/questions.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/sondage-fictif.js"></script>
+  <script src="js/quadrant.js"></script>
+  <script src="js/questionnaire.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script>
+    /* Navigation entre les trois vues, à partir de l'adresse (#accueil, #diagnostic, #barometre) */
+    (function () {
+      var vues = { accueil: "vue-accueil", diagnostic: "vue-diagnostic", barometre: "vue-barometre" };
+
+      function naviguer() {
+        var nom = (location.hash || "#accueil").slice(1);
+        if (!vues[nom]) nom = "accueil";
+        Object.keys(vues).forEach(function (v) {
+          document.getElementById(vues[v]).hidden = (v !== nom);
+        });
+        if (nom === "diagnostic") Questionnaire.afficher();
+        if (nom === "barometre") Dashboard.afficher();
+        window.scrollTo(0, 0);
+      }
+
+      /* Les liens « Faire le diagnostic » repartent toujours d'un questionnaire vierge */
+      document.addEventListener("click", function (e) {
+        var lien = e.target.closest("[data-nouveau-diagnostic]");
+        if (lien) Questionnaire.recommencer();
+      });
+
+      window.addEventListener("hashchange", naviguer);
+      naviguer();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+/* Charte graphique Devoteam 2026 : Montserrat, Dark Grey, Red Poppy en accent, cartes Light Grey sans ombre ni bordure */
+
+:root {
+  --texte: #3C3C3A;
+  --fond: #FFFFFF;
+  --accent: #F8485E;          /* Red Poppy : chiffres clés, boutons principaux, bandeaux */
+  --poppy-light: #FCA2AE;     /* fonds et formes uniquement */
+  --poppy-lighter: #FDDADE;
+  --aqua: #D7EBE7;
+  --beige: #EFEADC;
+  --gris-clair: #EFEEEE;
+  --blue-lagoon: #4A8CCA;     /* graphiques uniquement */
+  --candy: #EC86A3;
+  --violet: #63238C;
+  --intense-fire: #FCC354;
+  --fresh-mint: #5AB891;
+  --rayon: 8px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: "Montserrat", Arial, sans-serif;
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--texte);
+  background: var(--fond);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main { flex: 1; }
+
+h1, h2, h3 { font-weight: 500; line-height: 1.25; margin: 0 0 .6em; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; }
+h1:focus, h2:focus { outline: none; }
+p { margin: 0 0 1em; }
+strong { font-weight: 500; }
+a { color: var(--texte); }
+
+.accent { color: var(--accent); }
+
+.contenu { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.contenu-etroit { max-width: 860px; }
+.vue { padding-top: 40px; padding-bottom: 56px; }
+#vue-barometre { padding-top: 0; }
+
+/* ---------- En-tête et pied de page ---------- */
+.entete { background: var(--fond); }
+.entete-contenu { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; flex-wrap: wrap; }
+.marque { font-weight: 500; text-decoration: none; }
+.menu { display: flex; gap: 24px; }
+.menu a { text-decoration: none; }
+.menu a:hover { text-decoration: underline; }
+
+.pied { background: var(--gris-clair); padding: 20px 0; font-size: .875rem; }
+
+/* ---------- Éléments communs ---------- */
+.surtitre { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; font-weight: 500; margin-bottom: .5em; }
+.chapo { font-size: 1.125rem; max-width: 760px; }
+.note { font-size: .875rem; }
+
+.carte { background: var(--gris-clair); border-radius: var(--rayon); padding: 24px; margin-bottom: 24px; }
+
+.bouton {
+  display: inline-block; font-family: inherit; font-size: 1rem; font-weight: 500;
+  padding: 12px 24px; border: none; border-radius: var(--rayon); cursor: pointer;
+  text-decoration: none; text-align: center;
+}
+.bouton-principal { background: var(--accent); color: #FFFFFF; }
+.bouton-principal:hover { opacity: .9; }
+.bouton-secondaire { background: var(--gris-clair); color: var(--texte); }
+.bouton-secondaire:hover { background: var(--beige); }
+.carte .bouton-secondaire { background: #FFFFFF; }
+.bouton:focus-visible, .option:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--blue-lagoon); outline-offset: 2px; }
+
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+
+.pastille { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: middle; flex-shrink: 0; }
+.pastille-grande { width: 22px; height: 22px; margin-right: 12px; position: relative; top: -2px; }
+.pastille-losange { background: var(--texte); border-radius: 0; width: 10px; height: 10px; transform: rotate(45deg); margin-left: 1px; }
+.pastille-carree { border-radius: 3px; }
+
+.legende { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .875rem; }
+.legende li { display: flex; align-items: center; }
+
+.chiffre-cle { font-weight: 600; color: var(--accent); font-size: 2.5rem; line-height: 1.1; }
+.chiffre-cle small { font-size: 1rem; font-weight: 500; color: var(--texte); margin-left: 2px; }
+
+/* ---------- Accueil ---------- */
+.titre-accueil { font-size: 2.6rem; max-width: 760px; }
+.entrees { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 36px 0 28px; }
+.entree { display: flex; flex-direction: column; gap: 12px; text-decoration: none; margin: 0; padding: 32px; }
+.entree:hover { background: var(--beige); }
+.entree-titre { font-size: 1.5rem; font-weight: 500; }
+.entree-texte { flex: 1; }
+.entree .bouton { align-self: flex-start; }
+.profils-accueil { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; font-size: .875rem; }
+.profil-mini { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; }
+
+/* ---------- Questionnaire ---------- */
+.progression { margin-bottom: 28px; }
+.progression-texte { font-size: .875rem; margin-bottom: 6px; }
+.progression-barre { height: 8px; background: var(--gris-clair); border-radius: 4px; overflow: hidden; }
+.progression-remplie { height: 100%; background: var(--accent); transition: width .25s; }
+
+.question-rubrique { font-size: .875rem; font-weight: 500; margin-bottom: .4em; }
+.question-titre { font-size: 1.6rem; }
+.question-aide { margin-top: -.2em; }
+.options { display: flex; flex-direction: column; gap: 10px; margin: 24px 0; }
+.option {
+  font-family: inherit; font-size: 1rem; font-weight: 300; color: var(--texte); line-height: 1.45;
+  text-align: left; background: var(--gris-clair); border: none; border-radius: var(--rayon);
+  padding: 16px 20px; cursor: pointer;
+}
+.option:hover { background: var(--poppy-lighter); }
+.option-choisie { background: var(--poppy-light); font-weight: 500; }
+.navigation-question { display: flex; justify-content: flex-start; }
+
+/* ---------- Restitution ---------- */
+.carte-profil h1 { display: flex; align-items: center; font-size: 2.2rem; margin-bottom: .2em; }
+.profil-phrase { font-size: 1.2rem; font-weight: 500; }
+.grille-restitution { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.grille-restitution .carte { margin-bottom: 24px; }
+
+.quadrant { background: #FFFFFF; border-radius: var(--rayon); padding: 8px; }
+.quadrant-svg { display: block; width: 100%; height: auto; }
+.quadrant-zone { font-family: "Montserrat", Arial, sans-serif; font-size: 12px; font-weight: 500; fill: #3C3C3A; }
+.quadrant-graduation { font-family: "Montserrat", Arial, sans-serif; font-size: 11px; fill: #3C3C3A; }
+.quadrant-axe { font-family: "Montserrat", Arial, sans-serif; font-size: 12px; font-weight: 500; fill: #3C3C3A; }
+.quadrant-etiquette { font-family: "Montserrat", Arial, sans-serif; font-size: 12px; font-weight: 600; fill: #3C3C3A; }
+.quadrant-large { max-width: 640px; }
+
+.indices { display: flex; gap: 32px; margin-bottom: 16px; flex-wrap: wrap; }
+.indice { display: flex; flex-wrap: wrap; align-items: baseline; }
+.indice-sur { font-weight: 500; margin-left: 2px; }
+.indice-nom { flex-basis: 100%; font-size: .875rem; }
+
+.barres-titre { font-size: .95rem; margin: 18px 0 8px; }
+.barre-ligne { display: grid; grid-template-columns: 9.5em 1fr 2.2em; align-items: center; gap: 10px; margin-bottom: 8px; font-size: .875rem; }
+.barre-nom { line-height: 1.25; }
+.barre-piste { height: 12px; background: #FFFFFF; border-radius: 6px; overflow: hidden; }
+.barre-valeur { display: block; height: 100%; border-radius: 6px; }
+.barre-readiness { background: var(--blue-lagoon); }
+.barre-resilience { background: var(--candy); }
+.barre-goulot { background: var(--accent); }
+.barre-chiffre { font-weight: 600; text-align: right; }
+
+.carte-goulot { background: var(--poppy-lighter); }
+.carte-limites { background: var(--beige); }
+
+/* ---------- Baromètre ---------- */
+.bandeau-fictif {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--accent); color: #FFFFFF; font-weight: 500;
+  text-align: center; padding: 10px 16px; margin-bottom: 32px;
+}
+.tuiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0 8px; }
+.tuile { display: flex; flex-direction: column; gap: 4px; }
+.tuile-libelle { font-size: .9rem; }
+
+.entete-bloc { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.entete-bloc h2 { margin: 0; }
+.filtre { font-size: .9rem; display: flex; align-items: center; gap: 8px; }
+.filtre select {
+  font-family: inherit; font-size: .9rem; color: var(--texte); background: #FFFFFF;
+  border: none; border-radius: var(--rayon); padding: 8px 12px;
+}
+#quadrant-effectif { margin: 8px 0 12px; }
+
+.grille-barometre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+
+.empilees { margin-top: 16px; }
+.empilee-ligne { display: grid; grid-template-columns: 11em 1fr 6.5em; gap: 10px; align-items: center; margin-bottom: 10px; font-size: .875rem; }
+.empilee-ensemble { margin-top: 16px; font-weight: 500; }
+.empilee-barre { display: flex; height: 20px; border-radius: 4px; overflow: hidden; background: #FFFFFF; }
+.empilee-segment { display: block; height: 100%; }
+.empilee-chiffre strong { font-weight: 600; color: var(--accent); }
+.empilee-nom small { font-size: .8rem; }
+
+.table-defilante { overflow-x: auto; margin-top: 12px; }
+.chaleur { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: .875rem; }
+.chaleur th { font-weight: 500; text-align: left; padding: 6px 8px; vertical-align: bottom; }
+.chaleur td { border-radius: 4px; padding: 8px 10px; min-width: 92px; }
+.chaleur-niveau { display: block; font-weight: 500; }
+.chaleur-part { display: block; font-size: .8rem; }
+.chaleur-faible { background: #FFFFFF; }
+.chaleur-moyen { background: var(--poppy-lighter); }
+.chaleur-eleve { background: var(--poppy-light); }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 900px) {
+  .grille-restitution, .grille-barometre { grid-template-columns: minmax(0, 1fr); }
+  .tuiles { grid-template-columns: 1fr 1fr; }
+  .profils-accueil { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  .contenu { padding: 0 16px; }
+  .vue { padding-top: 24px; }
+  h1, .titre-accueil { font-size: 1.7rem; }
+  .question-titre { font-size: 1.3rem; }
+  .carte { padding: 18px; }
+  .entrees, .profils-accueil { grid-template-columns: 1fr; }
+  .entree { padding: 24px; }
+  .chiffre-cle { font-size: 2rem; }
+  .empilee-ligne { grid-template-columns: 1fr 6em; }
+  .empilee-nom { grid-column: 1 / -1; }
+  .barre-ligne { grid-template-columns: 7.5em 1fr 2em; }
+  .menu { gap: 16px; }
+  .chaleur { border-spacing: 3px; font-size: .8rem; }
+  .chaleur th, .chaleur td { padding: 6px; min-width: 0; }
+}
