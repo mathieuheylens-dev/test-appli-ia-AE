@@ -15,12 +15,18 @@ var Quadrant = (function () {
     return n;
   }
 
+  function raccourcir(texte, max) {
+    texte = String(texte);
+    return texte.length > max ? texte.slice(0, max - 1).trim() + "…" : texte;
+  }
+
   function px(indice) { return G + (D - G) * indice / 100; }
   function py(indice) { return B - (B - H) * indice / 100; }
 
   /*
    * options.points : [{ x, y, couleur, rayon, titre, opacite, contour }]
    * options.marqueurs : points mis en avant [{ x, y, couleur, forme: "rond"|"losange", etiquette }]
+   * Une étiquette trop longue est raccourcie dans le graphique ; le texte complet reste dans l'infobulle.
    */
   function dessiner(conteneur, options) {
     conteneur.innerHTML = "";
@@ -89,11 +95,12 @@ var Quadrant = (function () {
         // Étiquette au-dessus du losange, pour ne pas chevaucher celle du répondant
         svg.appendChild(el("text", { x: x, y: y - 13, "text-anchor": "middle", class: "quadrant-etiquette" }, m.etiquette));
       } else if (m.etiquette) {
-        var aDroite = m.x < 70;
+        // Étiquette du côté où il reste le plus de place
+        var aDroite = m.x < 50;
         svg.appendChild(el("text", {
           x: aDroite ? x + 14 : x - 14, y: y + 4,
           "text-anchor": aDroite ? "start" : "end", class: "quadrant-etiquette"
-        }, m.etiquette));
+        }, raccourcir(m.etiquette, 22)));
       }
     });
 

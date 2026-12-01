@@ -89,7 +89,7 @@ a { color: var(--texte); }
 .pastille-carree { border-radius: 3px; }
 
 .legende { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .875rem; }
-.legende li { display: flex; align-items: center; }
+.legende li { display: flex; align-items: center; overflow-wrap: anywhere; }
 
 .chiffre-cle { font-weight: 600; color: var(--accent); font-size: 2.5rem; line-height: 1.1; }
 .chiffre-cle small { font-size: 1rem; font-weight: 500; color: var(--texte); margin-left: 2px; }
@@ -123,9 +123,25 @@ a { color: var(--texte); }
 .option:hover { background: var(--poppy-lighter); }
 .option-choisie { background: var(--poppy-light); font-weight: 500; }
 .navigation-question { display: flex; justify-content: flex-start; }
+.navigation-double { gap: 12px; flex-wrap: wrap; }
+.bouton:disabled { opacity: .4; cursor: not-allowed; }
+
+.formulaire-entreprise { margin: 24px 0; }
+.champ-libelle { display: block; font-weight: 500; margin-bottom: 8px; }
+.champ-texte {
+  display: block; width: 100%; max-width: 560px; font-family: inherit; font-size: 1rem; font-weight: 300;
+  color: var(--texte); background: var(--gris-clair); border: none; border-radius: var(--rayon); padding: 16px 20px;
+}
+.champ-texte:focus-visible { outline: 3px solid var(--blue-lagoon); outline-offset: 2px; }
+.champ-texte[aria-invalid="true"] { background: var(--poppy-lighter); }
+.champ-aide { font-size: .875rem; margin: 6px 0 0; }
+.champ-erreur { font-weight: 500; margin: 8px 0 0; }
+.champ-erreur[hidden] { display: none; }
+.formulaire-entreprise .navigation-question { margin-top: 24px; }
 
 /* ---------- Restitution ---------- */
-.carte-profil h1 { display: flex; align-items: center; font-size: 2.2rem; margin-bottom: .2em; }
+.titre-diagnostic { font-size: 1.6rem; overflow-wrap: anywhere; }
+.carte-profil h2 { display: flex; align-items: center; font-size: 2.2rem; margin-bottom: .2em; }
 .profil-phrase { font-size: 1.2rem; font-weight: 500; }
 .grille-restitution { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
 .grille-restitution .carte { margin-bottom: 24px; }
@@ -207,7 +223,8 @@ a { color: var(--texte); }
   .contenu { padding: 0 16px; }
   .vue { padding-top: 24px; }
   h1, .titre-accueil { font-size: 1.7rem; }
-  .question-titre { font-size: 1.3rem; }
+  .question-titre, .titre-diagnostic { font-size: 1.3rem; }
+  .carte-profil h2 { font-size: 1.7rem; }
   .carte { padding: 18px; }
   .entrees, .profils-accueil { grid-template-columns: 1fr; }
   .entree { padding: 24px; }

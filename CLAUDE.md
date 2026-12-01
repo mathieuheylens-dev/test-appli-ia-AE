@@ -43,9 +43,10 @@ Le porteur du projet débute en développement : explique tes choix simplement, 
 
 ## Écran 1 · Le diagnostic
 
-1. Question préalable : **secteur** du répondant (liste ci-dessous).
-2. 16 questions, **une par écran**, avec barre de progression et bouton Retour. Chaque question a 5 réponses (valeur 1 à 5). Afficher les réponses dans l'ordre 1 à 5, sans leur valeur ni leur niveau.
-3. Restitution (voir « Calcul » et « Restitution »).
+1. Première étape : **nom de l'entreprise** du répondant. Champ texte obligatoire, 80 caractères maximum. Le bouton « Suivant » reste désactivé tant que le champ est vide (les espaces seuls comptent comme vide), et un message clair s'affiche si le champ est laissé vide. Le nom n'est ni enregistré ni envoyé : il reste en mémoire dans la page et s'efface avec « Recommencer ».
+2. Question préalable : **secteur** du répondant (liste ci-dessous), avec un bouton Retour vers le nom.
+3. 16 questions, **une par écran**, avec barre de progression et bouton Retour. Chaque question a 5 réponses (valeur 1 à 5). Afficher les réponses dans l'ordre 1 à 5, sans leur valeur ni leur niveau. La barre de progression compte les deux étapes préalables (nom et secteur) en plus des 16 questions.
+4. Restitution (voir « Calcul » et « Restitution »).
 
 ### Axe X · Readiness IA (« Sommes-nous prêts ? »)
 
@@ -182,13 +183,14 @@ Source : Assessment souveraineté et résilience numérique v3 (30 questions), 8
 
 ## Restitution
 
+- Titre « Diagnostic de [nom de l'entreprise] ».
 - Nom et couleur du profil, avec sa phrase courte et 2 ou 3 phrases de description.
-- Le quadrant avec le point du répondant et le point moyen de son secteur (données fictives).
+- Le quadrant avec le point du répondant (légendé avec le nom de l'entreprise) et le point moyen de son secteur (données fictives).
 - Les deux indices sur 100, et une barre par dimension (10 barres).
 - Le goulot d'étranglement, s'il existe.
 - Un encadré « Ce que ce diagnostic ne dit pas » : 16 questions déclaratives, rien n'a été vérifié, c'est une indication de où regarder, pas une mesure.
 - Boutons « Recommencer » et « Voir le baromètre ».
-- Les réponses ne sont envoyées nulle part et ne sont pas conservées.
+- Les réponses et le nom de l'entreprise ne sont envoyés nulle part et ne sont pas conservés.
 
 ## Écran 2 · Le baromètre (données fictives)
 
