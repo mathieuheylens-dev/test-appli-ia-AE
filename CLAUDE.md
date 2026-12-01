@@ -10,7 +10,7 @@ Le porteur du projet débute en développement : explique tes choix simplement, 
 
 ## Règles de confidentialité
 
-- **Données fictives uniquement.** Aucune donnée réelle de client, de répondant ou de l'entreprise.
+- **Données fictives dans le code et le dépôt.** Aucune donnée réelle de client, de répondant ou de l'entreprise dans le dépôt. Seule exception : les réponses réelles du diagnostic, envoyées avec le consentement du répondant au Google Sheet du baromètre (voir « Consentement et enregistrement »). Ces données ne doivent jamais être copiées dans le dépôt.
 - Ne jamais ajouter dans le code ou le dépôt : budget, planning interne, noms de partenaires ou d'instituts, études concurrentes, noms de clients.
 - Pas de clé API ni de secret dans le dépôt.
 
@@ -18,10 +18,11 @@ Le porteur du projet débute en développement : explique tes choix simplement, 
 
 - Site statique : **HTML + CSS + JavaScript sans framework et sans étape de build**. L'appli doit s'ouvrir par un double-clic sur `index.html`.
 - Une bibliothèque de graphiques via CDN est autorisée (par exemple Chart.js) ; le quadrant et la carte de chaleur peuvent être faits en SVG ou HTML/CSS.
-- Pas de serveur, pas de base de données, pas de compte utilisateur, pas d'appel à une IA.
+- Pas de serveur ni de base de données à nous, pas de compte utilisateur, pas d'appel à une IA. Seul appel réseau autorisé : l'envoi du diagnostic à l'application Web Google Apps Script définie dans `js/config.js`.
 - Arborescence cible :
   - `index.html` : accueil avec deux entrées (« Faire le diagnostic », « Voir le baromètre »)
   - `css/style.css`
+  - `js/config.js` : adresse de l'application Web Google Apps Script (constante `URL_ENREGISTREMENT`)
   - `js/questions.js` : questions et options (contenu ci-dessous, à reprendre mot pour mot)
   - `js/scoring.js` : calcul des scores et du profil
   - `js/questionnaire.js` : déroulé du questionnaire et restitution
@@ -43,10 +44,11 @@ Le porteur du projet débute en développement : explique tes choix simplement, 
 
 ## Écran 1 · Le diagnostic
 
-1. Première étape : **nom de l'entreprise** du répondant. Champ texte obligatoire, 80 caractères maximum. Le bouton « Suivant » reste désactivé tant que le champ est vide (les espaces seuls comptent comme vide), et un message clair s'affiche si le champ est laissé vide. Le nom n'est ni enregistré ni envoyé : il reste en mémoire dans la page et s'efface avec « Recommencer ».
+1. Première étape : **nom de l'entreprise** du répondant. Champ texte obligatoire, 80 caractères maximum. Le bouton « Suivant » reste désactivé tant que le champ est vide (les espaces seuls comptent comme vide), et un message clair s'affiche si le champ est laissé vide. Le nom reste en mémoire dans la page et s'efface avec « Recommencer » ; il n'est envoyé, avec les réponses, que si le répondant donne son accord à l'étape de consentement.
 2. Question préalable : **secteur** du répondant (liste ci-dessous), avec un bouton Retour vers le nom.
 3. 16 questions, **une par écran**, avec barre de progression et bouton Retour. Chaque question a 5 réponses (valeur 1 à 5). Afficher les réponses dans l'ordre 1 à 5, sans leur valeur ni leur niveau. La barre de progression compte les deux étapes préalables (nom et secteur) en plus des 16 questions.
-4. Restitution (voir « Calcul » et « Restitution »).
+4. Consentement (voir « Consentement et enregistrement »), avec un bouton Retour vers la dernière question.
+5. Restitution (voir « Calcul » et « Restitution »).
 
 ### Axe X · Readiness IA (« Sommes-nous prêts ? »)
 
@@ -181,6 +183,16 @@ Source : Assessment souveraineté et résilience numérique v3 (30 questions), 8
   - **Exposés** : Readiness < 50 et Résilience < 50 · « Ni prêts, ni résilients »
 - Goulot d'étranglement : la dimension la plus faible, tous axes confondus. L'afficher si elle est inférieure d'au moins 0,5 point à la moyenne de son axe.
 
+## Consentement et enregistrement
+
+- Juste avant la restitution, une case à cocher obligatoire (non cochée au départ) : « J'accepte que mes réponses et le nom de mon entreprise soient conservés par Devoteam à des fins d'analyse dans le cadre du baromètre. » Le bouton « Voir mes résultats » reste désactivé tant qu'elle n'est pas cochée : pas de résultats sans consentement. La barre de progression affiche « Dernière étape ».
+- À la validation, la restitution s'affiche immédiatement et l'envoi part en arrière-plan : `fetch` en POST vers `URL_ENREGISTREMENT`, en `Content-Type: text/plain;charset=utf-8` (requête « simple », sans blocage CORS), avec ce JSON :
+  `{ "entreprise", "secteur", "reponses": { "R1": 1-5, …, "X8": 1-5 }, "indice_readiness", "indice_resilience", "profil", "goulot", "consentement": true }`.
+  Les indices sont les entiers affichés (sur 100), `profil` et `goulot` sont les noms lisibles (ex. « Accélérateurs exposés », « Données ») ; `goulot` vaut `""` s'il n'y en a pas ; `secteur` est le libellé de la liste.
+- Un seul envoi par diagnostic ; « Recommencer » remet le consentement et l'envoi à zéro.
+- L'envoi ne bloque jamais le répondant. En cas d'échec (erreur réseau, réponse HTTP non OK ou pas de réponse en 10 secondes), la restitution reste affichée avec un message discret : « Vos résultats n'ont pas pu être enregistrés. »
+- Le Google Sheet contient des données réelles et confidentielles : accès restreint, jamais d'export dans le dépôt.
+
 ## Restitution
 
 - Titre « Diagnostic de [nom de l'entreprise] ».
@@ -190,7 +202,7 @@ Source : Assessment souveraineté et résilience numérique v3 (30 questions), 8
 - Le goulot d'étranglement, s'il existe.
 - Un encadré « Ce que ce diagnostic ne dit pas » : 16 questions déclaratives, rien n'a été vérifié, c'est une indication de où regarder, pas une mesure.
 - Boutons « Recommencer » et « Voir le baromètre ».
-- Les réponses et le nom de l'entreprise ne sont envoyés nulle part et ne sont pas conservés.
+- Mention : « Avec votre accord, vos réponses et le nom de votre entreprise sont transmis à Devoteam à des fins d'analyse dans le cadre du baromètre. »
 
 ## Écran 2 · Le baromètre (données fictives)
 
@@ -206,4 +218,4 @@ Bandeau visible en permanence : « Données fictives à des fins de démonstrati
 
 ## Hors périmètre du MVP
 
-Enregistrement des réponses, envoi de rapport par e-mail, restitution générée par IA, comptes utilisateurs, autres langues, bloc Impact dans le questionnaire.
+Envoi de rapport par e-mail, restitution générée par IA, comptes utilisateurs, autres langues, bloc Impact dans le questionnaire.
