@@ -1,14 +1,21 @@
 /*
  * Déroulé du questionnaire (nom de l'entreprise, secteur, puis 16 questions, une par écran) et restitution.
- * Le nom et les réponses restent en mémoire dans la page : ils ne sont ni envoyés ni conservés.
+ * Le nom et les réponses restent en mémoire dans la page. Ils ne sont envoyés (au Google Sheet du baromètre,
+ * via js/config.js) que si le répondant coche la case de consentement, juste avant la restitution.
  */
 
 var Questionnaire = (function () {
-  var etat = { etape: 0, entreprise: "", secteur: null, reponses: {} };
-  // etape 0 = nom de l'entreprise ; 1 = choix du secteur ; 2 à 17 = questions ; 18 = restitution
+  var etat = nouvelEtat();
+  // etape 0 = nom de l'entreprise ; 1 = choix du secteur ; 2 à 17 = questions ; 18 = consentement ; 19 = restitution
   var TOTAL = QUESTIONS.length;
   var PREALABLES = 2;                 // nombre d'étapes avant la première question
   var LONGUEUR_MAX_NOM = 80;
+  var DELAI_ENVOI_MS = 10000;         // au-delà, on considère que l'enregistrement a échoué
+
+  // envoi : null (pas encore envoyé), "en_cours", "ok" ou "echec"
+  function nouvelEtat() {
+    return { etape: 0, entreprise: "", secteur: null, reponses: {}, consentement: false, envoi: null };
+  }
 
   function conteneur() { return document.getElementById("diagnostic"); }
 
@@ -26,7 +33,7 @@ var Questionnaire = (function () {
   }
 
   function recommencer() {
-    etat = { etape: 0, entreprise: "", secteur: null, reponses: {} };
+    etat = nouvelEtat();
     afficher();
   }
 
@@ -44,6 +51,7 @@ var Questionnaire = (function () {
     var fait = Math.min(etat.etape, total);
     var pourcent = Math.round(fait / total * 100);
     var libelle = etat.etape < PREALABLES ? "Avant de commencer"
+      : etat.etape >= total ? "Dernière étape"
       : "Question " + (etat.etape - PREALABLES + 1) + " sur " + TOTAL;
     return '<div class="progression">' +
       '<div class="progression-texte">' + libelle + '</div>' +
@@ -54,7 +62,7 @@ var Questionnaire = (function () {
   function ecranEntreprise() {
     var html = barreProgression() +
       '<h1 class="question-titre" tabindex="-1">Quel est le nom de votre entreprise ?</h1>' +
-      '<p class="question-aide">Il sert uniquement à personnaliser votre restitution. Il n\'est ni enregistré ni envoyé.</p>' +
+      '<p class="question-aide">Il personnalise votre restitution. Il n\'est conservé, avec vos réponses, que si vous donnez votre accord à la fin du questionnaire.</p>' +
       '<form class="formulaire-entreprise" novalidate>' +
         '<label class="champ-libelle" for="champ-entreprise">Nom de l\'entreprise</label>' +
         '<input type="text" id="champ-entreprise" class="champ-texte" maxlength="' + LONGUEUR_MAX_NOM + '"' +
@@ -148,6 +156,101 @@ var Questionnaire = (function () {
     });
   }
 
+  function ecranConsentement() {
+    var html = barreProgression() +
+      '<h1 class="question-titre" tabindex="-1">Avant de voir vos résultats</h1>' +
+      '<p class="question-aide">Pour alimenter le baromètre, Devoteam conserve les diagnostics réalisés. Votre accord est nécessaire pour afficher vos résultats.</p>' +
+      '<form class="formulaire-consentement" novalidate>' +
+        '<label class="case-consentement" for="case-consentement">' +
+          '<input type="checkbox" id="case-consentement" required' + (etat.consentement ? ' checked' : '') + '>' +
+          '<span>J\'accepte que mes réponses et le nom de mon entreprise soient conservés par Devoteam à des fins d\'analyse dans le cadre du baromètre.</span>' +
+        '</label>' +
+        '<div class="navigation-question navigation-double">' +
+          '<button type="button" class="bouton bouton-secondaire" data-action="retour">Retour</button>' +
+          '<button type="submit" class="bouton bouton-principal">Voir mes résultats</button>' +
+        '</div>' +
+      '</form>';
+    conteneur().innerHTML = html;
+
+    var caseAccord = document.getElementById("case-consentement");
+    var valider = conteneur().querySelector('button[type="submit"]');
+    function mettreAJour() {
+      etat.consentement = caseAccord.checked;
+      valider.disabled = !caseAccord.checked;
+    }
+    caseAccord.addEventListener("change", mettreAJour);
+    conteneur().querySelector('[data-action="retour"]').addEventListener("click", function () {
+      allerA(etat.etape - 1);
+    });
+    conteneur().querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!caseAccord.checked) return;
+      etat.consentement = true;
+      allerA(etat.etape + 1);
+      envoyer();
+    });
+    mettreAJour();
+  }
+
+  /* Données envoyées au Google Sheet (format décrit dans CLAUDE.md) */
+  function donneesAEnvoyer() {
+    var r = Scoring.calculer(etat.reponses);
+    var reponses = {};
+    QUESTIONS.forEach(function (q) { reponses[q.id] = etat.reponses[q.id]; });
+    return {
+      entreprise: etat.entreprise,
+      secteur: etat.secteur,
+      reponses: reponses,
+      indice_readiness: Scoring.indiceAffiche(r.axes.readiness.indice),
+      indice_resilience: Scoring.indiceAffiche(r.axes.resilience.indice),
+      profil: PROFILS[r.profil].nom,
+      goulot: r.goulot ? r.goulot.nom : "",
+      consentement: true
+    };
+  }
+
+  /*
+   * Envoi en arrière-plan : la restitution est déjà affichée et ne dépend pas du résultat.
+   * Content-Type text/plain : la requête reste « simple » pour le navigateur, ce qui évite le blocage CORS.
+   * Un seul envoi par diagnostic (le compteur repart à zéro avec « Recommencer »).
+   */
+  function envoyer() {
+    if (etat.envoi !== null || !etat.consentement) return;
+    var envoiCourant = etat;   // si le répondant recommence pendant l'envoi, on ignore le résultat
+    envoiCourant.envoi = "en_cours";
+
+    function echec() {
+      envoiCourant.envoi = "echec";
+      if (etat === envoiCourant) afficherMessageEnvoi();
+    }
+
+    try {
+      var donnees = JSON.stringify(donneesAEnvoyer());
+      var controleur = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var minuterie = setTimeout(function () { if (controleur) controleur.abort(); echec(); }, DELAI_ENVOI_MS);
+      fetch(URL_ENREGISTREMENT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: donnees,
+        signal: controleur ? controleur.signal : undefined
+      }).then(function (reponse) {
+        clearTimeout(minuterie);
+        if (envoiCourant.envoi !== "en_cours") return;
+        if (reponse.ok) envoiCourant.envoi = "ok"; else echec();
+      }).catch(function () {
+        clearTimeout(minuterie);
+        if (envoiCourant.envoi === "en_cours") echec();
+      });
+    } catch (e) {
+      echec();
+    }
+  }
+
+  function afficherMessageEnvoi() {
+    var message = document.getElementById("message-enregistrement");
+    if (message) message.hidden = etat.envoi !== "echec";
+  }
+
   function ecranRestitution() {
     var r = Scoring.calculer(etat.reponses);
     var profil = PROFILS[r.profil];
@@ -218,7 +321,8 @@ var Questionnaire = (function () {
         'Une évaluation complète s\'appuie sur des entretiens, des documents et des preuves.</p>' +
       '</section>' +
 
-      '<p class="note">Vos réponses ne sont envoyées nulle part et ne sont pas conservées : elles disparaissent dès que vous quittez la page.</p>' +
+      '<p class="note">Avec votre accord, vos réponses et le nom de votre entreprise sont transmis à Devoteam à des fins d\'analyse dans le cadre du baromètre.</p>' +
+      '<p id="message-enregistrement" class="note message-enregistrement" role="status" hidden>Vos résultats n\'ont pas pu être enregistrés.</p>' +
 
       '<div class="actions">' +
         '<button type="button" class="bouton bouton-principal" data-action="recommencer">Recommencer</button>' +
@@ -235,6 +339,8 @@ var Questionnaire = (function () {
       ]
     });
 
+    afficherMessageEnvoi();
+
     conteneur().querySelector('[data-action="recommencer"]').addEventListener("click", function () {
       recommencer();
       window.scrollTo(0, 0);
@@ -245,6 +351,7 @@ var Questionnaire = (function () {
     if (etat.etape === 0) ecranEntreprise();
     else if (etat.etape === 1) ecranSecteur();
     else if (etat.etape < PREALABLES + TOTAL) ecranQuestion();
+    else if (etat.etape === PREALABLES + TOTAL || !etat.consentement) ecranConsentement();
     else ecranRestitution();
   }
 

@@ -139,6 +139,16 @@ a { color: var(--texte); }
 .champ-erreur[hidden] { display: none; }
 .formulaire-entreprise .navigation-question { margin-top: 24px; }
 
+.formulaire-consentement { margin: 24px 0; }
+.case-consentement {
+  display: flex; align-items: flex-start; gap: 14px; background: var(--gris-clair);
+  border-radius: var(--rayon); padding: 16px 20px; cursor: pointer;
+}
+.case-consentement input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.case-consentement input:focus-visible { outline: 3px solid var(--blue-lagoon); outline-offset: 2px; }
+.formulaire-consentement .navigation-question { margin-top: 24px; }
+.message-enregistrement[hidden] { display: none; }
+
 /* ---------- Restitution ---------- */
 .titre-diagnostic { font-size: 1.6rem; overflow-wrap: anywhere; }
 .carte-profil h2 { display: flex; align-items: center; font-size: 2.2rem; margin-bottom: .2em; }
