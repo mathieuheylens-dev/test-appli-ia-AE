@@ -1,12 +1,14 @@
 /*
- * Déroulé du questionnaire (secteur puis 16 questions, une par écran) et restitution.
- * Les réponses restent en mémoire dans la page : elles ne sont ni envoyées ni conservées.
+ * Déroulé du questionnaire (nom de l'entreprise, secteur, puis 16 questions, une par écran) et restitution.
+ * Le nom et les réponses restent en mémoire dans la page : ils ne sont ni envoyés ni conservés.
  */
 
 var Questionnaire = (function () {
-  var etat = { etape: 0, secteur: null, reponses: {} };
-  // etape 0 = choix du secteur ; 1 à 16 = questions ; 17 = restitution
+  var etat = { etape: 0, entreprise: "", secteur: null, reponses: {} };
+  // etape 0 = nom de l'entreprise ; 1 = choix du secteur ; 2 à 17 = questions ; 18 = restitution
   var TOTAL = QUESTIONS.length;
+  var PREALABLES = 2;                 // nombre d'étapes avant la première question
+  var LONGUEUR_MAX_NOM = 80;
 
   function conteneur() { return document.getElementById("diagnostic"); }
 
@@ -24,7 +26,7 @@ var Questionnaire = (function () {
   }
 
   function recommencer() {
-    etat = { etape: 0, secteur: null, reponses: {} };
+    etat = { etape: 0, entreprise: "", secteur: null, reponses: {} };
     afficher();
   }
 
@@ -37,13 +39,63 @@ var Questionnaire = (function () {
   }
 
   function barreProgression() {
-    var fait = Math.min(etat.etape, TOTAL + 1);
-    var pourcent = Math.round(fait / (TOTAL + 1) * 100);
-    var libelle = etat.etape === 0 ? "Avant de commencer" : "Question " + etat.etape + " sur " + TOTAL;
+    // Les étapes préalables (nom, secteur) comptent dans la barre, comme les questions
+    var total = PREALABLES + TOTAL;
+    var fait = Math.min(etat.etape, total);
+    var pourcent = Math.round(fait / total * 100);
+    var libelle = etat.etape < PREALABLES ? "Avant de commencer"
+      : "Question " + (etat.etape - PREALABLES + 1) + " sur " + TOTAL;
     return '<div class="progression">' +
       '<div class="progression-texte">' + libelle + '</div>' +
       '<div class="progression-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pourcent + '">' +
       '<div class="progression-remplie" style="width:' + pourcent + '%"></div></div></div>';
+  }
+
+  function ecranEntreprise() {
+    var html = barreProgression() +
+      '<h1 class="question-titre" tabindex="-1">Quel est le nom de votre entreprise ?</h1>' +
+      '<p class="question-aide">Il sert uniquement à personnaliser votre restitution. Il n\'est ni enregistré ni envoyé.</p>' +
+      '<form class="formulaire-entreprise" novalidate>' +
+        '<label class="champ-libelle" for="champ-entreprise">Nom de l\'entreprise</label>' +
+        '<input type="text" id="champ-entreprise" class="champ-texte" maxlength="' + LONGUEUR_MAX_NOM + '"' +
+          ' autocomplete="organization" required aria-describedby="entreprise-aide entreprise-erreur"' +
+          ' value="' + echapper(etat.entreprise) + '">' +
+        '<p id="entreprise-aide" class="champ-aide">' + LONGUEUR_MAX_NOM + ' caractères maximum.</p>' +
+        '<p id="entreprise-erreur" class="champ-erreur" role="alert" hidden>' +
+          'Merci d\'indiquer le nom de votre entreprise pour continuer.</p>' +
+        '<div class="navigation-question navigation-double">' +
+          '<a class="bouton bouton-secondaire" href="#accueil">Retour à l\'accueil</a>' +
+          '<button type="submit" class="bouton bouton-principal">Suivant</button>' +
+        '</div>' +
+      '</form>';
+    conteneur().innerHTML = html;
+
+    var champ = document.getElementById("champ-entreprise");
+    var erreur = document.getElementById("entreprise-erreur");
+    var suivant = conteneur().querySelector('button[type="submit"]');
+    var dejaTouche = false;   // on n'affiche le message qu'après une première interaction
+
+    function nomSaisi() { return champ.value.trim(); }
+    function mettreAJour() {
+      var vide = nomSaisi() === "";
+      suivant.disabled = vide;
+      erreur.hidden = !(vide && dejaTouche);
+      champ.setAttribute("aria-invalid", vide && dejaTouche ? "true" : "false");
+    }
+
+    champ.addEventListener("input", function () {
+      if (champ.value !== "") dejaTouche = true;
+      mettreAJour();
+    });
+    champ.addEventListener("blur", function () { dejaTouche = true; mettreAJour(); });
+    conteneur().querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      dejaTouche = true;
+      if (nomSaisi() === "") { mettreAJour(); champ.focus(); return; }
+      etat.entreprise = nomSaisi().slice(0, LONGUEUR_MAX_NOM);
+      allerA(1);
+    });
+    mettreAJour();
   }
 
   function ecranSecteur() {
@@ -55,18 +107,22 @@ var Questionnaire = (function () {
       var choisi = etat.secteur === s ? " option-choisie" : "";
       html += '<button type="button" class="option' + choisi + '" data-secteur="' + i + '">' + echapper(s) + '</button>';
     });
-    html += '</div><div class="navigation-question"><a class="bouton bouton-secondaire" href="#accueil">Retour à l\'accueil</a></div>';
+    html += '</div><div class="navigation-question">' +
+      '<button type="button" class="bouton bouton-secondaire" data-action="retour">Retour</button></div>';
     conteneur().innerHTML = html;
     conteneur().querySelectorAll("[data-secteur]").forEach(function (b) {
       b.addEventListener("click", function () {
         etat.secteur = SECTEURS[Number(b.getAttribute("data-secteur"))];
-        allerA(1);
+        allerA(PREALABLES);
       });
+    });
+    conteneur().querySelector('[data-action="retour"]').addEventListener("click", function () {
+      allerA(0);
     });
   }
 
   function ecranQuestion() {
-    var q = QUESTIONS[etat.etape - 1];
+    var q = QUESTIONS[etat.etape - PREALABLES];
     var axe = AXES[DIMENSIONS.filter(function (d) { return d.id === q.dimension; })[0].axe];
     var html = barreProgression() +
       '<p class="question-rubrique">' + echapper(axe.nom) + ' · ' + echapper(nomDimension(q.dimension)) + '</p>' +
@@ -123,9 +179,10 @@ var Questionnaire = (function () {
     }
 
     var html =
+      '<h1 class="titre-diagnostic" tabindex="-1">Diagnostic de ' + echapper(etat.entreprise) + '</h1>' +
       '<section class="carte carte-profil">' +
         '<p class="surtitre">Votre profil</p>' +
-        '<h1 tabindex="-1"><span class="pastille pastille-grande" style="background:' + profil.couleur + '"></span>' + echapper(profil.nom) + '</h1>' +
+        '<h2><span class="pastille pastille-grande" style="background:' + profil.couleur + '"></span>' + echapper(profil.nom) + '</h2>' +
         '<p class="profil-phrase">« ' + echapper(profil.phrase) + ' »</p>' +
         '<p>' + echapper(profil.description) + '</p>' +
       '</section>' +
@@ -135,7 +192,7 @@ var Questionnaire = (function () {
           '<h2>Votre position</h2>' +
           '<div id="quadrant-diagnostic" class="quadrant"></div>' +
           '<ul class="legende">' +
-            '<li><span class="pastille" style="background:' + profil.couleur + '"></span>Vous</li>' +
+            '<li><span class="pastille" style="background:' + profil.couleur + '"></span>' + echapper(etat.entreprise) + '</li>' +
             '<li><span class="pastille pastille-losange"></span>Moyenne ' + echapper(etat.secteur) + ' (données fictives)</li>' +
           '</ul>' +
         '</section>' +
@@ -171,10 +228,10 @@ var Questionnaire = (function () {
     conteneur().innerHTML = html;
 
     Quadrant.dessiner(document.getElementById("quadrant-diagnostic"), {
-      description: "Votre position : Readiness " + iR + ", Résilience " + iS,
+      description: "Position de " + etat.entreprise + " : Readiness " + iR + ", Résilience " + iS,
       marqueurs: [
         { x: secteur.readiness, y: secteur.resilience, couleur: "#3C3C3A", forme: "losange", etiquette: "Secteur" },
-        { x: r.axes.readiness.indice, y: r.axes.resilience.indice, couleur: profil.couleur, forme: "rond", etiquette: "Vous" }
+        { x: r.axes.readiness.indice, y: r.axes.resilience.indice, couleur: profil.couleur, forme: "rond", etiquette: etat.entreprise }
       ]
     });
 
@@ -185,8 +242,9 @@ var Questionnaire = (function () {
   }
 
   function afficher() {
-    if (etat.etape === 0) ecranSecteur();
-    else if (etat.etape <= TOTAL) ecranQuestion();
+    if (etat.etape === 0) ecranEntreprise();
+    else if (etat.etape === 1) ecranSecteur();
+    else if (etat.etape < PREALABLES + TOTAL) ecranQuestion();
     else ecranRestitution();
   }
 
